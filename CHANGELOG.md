@@ -3,6 +3,14 @@
 `/wong-sync` reads the entries newer than your installed version
 (`.claude/.wong-stack.json`) as context for planning the update. Newest first.
 
+## 62.2.2 — Memory's Paseo topic leads to the Paseo settings page
+
+- **The Paseo topic opens a wiki page.** When a chat pulls facts tagged `paseo`, memory now leads first to [required tools](wiki/development/required-tools.md#paseo), whose new Paseo section says what WongStack sets in Paseo, not only to the spec. Facts about opening a workspace through `workspace.mjs` now count as Paseo facts too.
+- **The daily guide links the Paseo settings.** [The daily guide](wiki/development/daily.md#close-finished-chats) needs Paseo to close finished chats, and now links the page that says what WongStack sets there.
+- **The change loop links the Paseo settings too.** [One task, one workspace](wiki/development/the-change-loop.md#one-task-one-workspace) now says a workspace opens only through `workspace.mjs`, and links why.
+
+**Updating.** Nothing to do by hand.
+
 ## 62.2.1 — Memory finds skill-writing facts; the daily guide links review pages
 
 - **Skill writing is a memory topic.** Facts tagged `skills`, such as the description limit and when a skill hides from the `/` menu, now lead to the page on adding a skill when a chat pulls them, in the WongStack source repo.

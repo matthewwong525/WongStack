@@ -46,7 +46,7 @@ When a task done by hand will clearly come back, the agent offers once to make n
 
 ### One task, one workspace
 
-A [Paseo](https://paseo.sh) workspace holds one task. Done, the agent asks *Close this chat?*, any [offer](#offer-a-routine-or-an-app) beside it; only a yes runs [`/close`](../../.agents/skills/close/SKILL.md); never at a plan's review, mid-build, or on a blocker, failed check, declined publish or open question. A new task opens [a new workspace](../../.agents/skills/plan/references/new-workspace.md#new-task-in-this-chat), unless it is a question on this task or the person says *do it here*. Any chat [closes a finished chat](daily.md#close-finished-chats) you pick.
+A [Paseo](https://paseo.sh) workspace holds one task, opened only through `workspace.mjs`: [required tools](required-tools.md#paseo) says why, with the Paseo settings WongStack adds. Done, the agent asks *Close this chat?*, any [offer](#offer-a-routine-or-an-app) beside it; only a yes runs [`/close`](../../.agents/skills/close/SKILL.md); never at a plan's review, mid-build, or on a blocker, failed check, declined publish or open question. A new task opens [a new workspace](../../.agents/skills/plan/references/new-workspace.md#new-task-in-this-chat), unless it is a question on this task or the person says *do it here*. Any chat [closes a finished chat](daily.md#close-finished-chats) you pick.
 
 ### Several parts, several workspaces
 
