@@ -3,6 +3,12 @@
 `/wong-sync` reads the entries newer than your installed version
 (`.claude/.wong-stack.json`) as context for planning the update. Newest first.
 
+## 62.2.3 — Memory finds kept-check facts on their own
+
+- **Kept checks are a memory topic.** Facts about kept checks, such as a replay that runs out of time or a journey that waits for gone text, now lead to [the kept checks page](wiki/development/kept-checks.md) when a chat pulls them, in the WongStack source repo. Before, they sat only in the large `/verify` topic.
+
+**Updating.** Nothing to do by hand.
+
 ## 62.2.2 — Memory's Paseo topic leads to the Paseo settings page
 
 - **The Paseo topic opens a wiki page.** When a chat pulls facts tagged `paseo`, memory now leads first to [required tools](wiki/development/required-tools.md#paseo), whose new Paseo section says what WongStack sets in Paseo, not only to the spec. Facts about opening a workspace through `workspace.mjs` now count as Paseo facts too.
