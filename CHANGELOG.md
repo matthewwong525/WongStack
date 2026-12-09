@@ -3,6 +3,12 @@
 `/wong-sync` reads the entries newer than your installed version
 (`.claude/.wong-stack.json`) as context for planning the update. Newest first.
 
+## 62.2.4 — Memory finds live-view facts on their own
+
+- **The live view is a memory topic.** Facts about the live view, such as its Hand back button, its fit on a phone, or its tunnel, now lead to [the live view page](.agents/skills/hand-over/references/live-view.md) when a chat pulls them. Before, they sat only in the large browser topic.
+
+**Updating.** Nothing to do by hand.
+
 ## 62.2.3 — Memory finds kept-check facts on their own
 
 - **Kept checks are a memory topic.** Facts about kept checks, such as a replay that runs out of time or a journey that waits for gone text, now lead to [the kept checks page](wiki/development/kept-checks.md) when a chat pulls them, in the WongStack source repo. Before, they sat only in the large `/verify` topic.
