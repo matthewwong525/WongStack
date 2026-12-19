@@ -32,7 +32,7 @@ const popups = listed === null ? [] : listed ? JSON.parse(listed) : [{}];
 const popup = id => popups[Number(id) - 200] && { x: 0, y: 80, width: 300, height: 200, ...popups[Number(id) - 200] };
 const [command] = args;
 if (command === 'getdisplaygeometry') console.log(${JSON.stringify(SCREEN.join(' '))});
-else if (args.join(' ') === 'search --onlyvisible --classname ^Camoufox$') {
+else if (args.join(' ') === 'search --onlyvisible --classname ^Camou(cat|fox)$') {
   if (!popups.length) process.exit(1);
   popups.forEach((shown, index) => console.log(200 + index));
 } else if (command === 'search') {

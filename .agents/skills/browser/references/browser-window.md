@@ -24,7 +24,7 @@ Each chat, and each scheduled run, gets its own tab in the one window, with the 
 | A Linux server with no screen | On a virtual screen; your turn comes as a live-view link |
 
 - **The window stays shown.** It never hides by itself. You can minimize it or move it like any window.
-- **On a Mac, the window may be behind the app you are in.** Then click *Camoufox* in the Dock.
+- **On a Mac, the window may be behind the app you are in.** Then click *Camoucat* in the Dock (*Camoufox* before version 159).
 - **Turn the window off** on a computer you don't sit at: say *don't show the browser window*. The agent runs `browse.mjs window off`, which prints `BROWSE_WINDOW=off`. `window on` turns it back on, and `window` alone prints the setting.
 - **On Linux, `window off` is the link setting.** The browser then hides on its virtual screen, and your turn comes as a link. On a Mac or Windows computer, `window off` means no window and no link: a step that needs you ends with [steps to finish in your own browser](../../../../wiki/development/finish-steps.md).
 - **A Linux computer has a screen when the browser's start sees one** (`DISPLAY` or `WAYLAND_DISPLAY`). A browser started from a service with neither uses the link. `browse.mjs status` prints which one the running browser took: `BROWSE_SHOWN=window`, `link`, or `none`.
@@ -35,7 +35,7 @@ Each chat, and each scheduled run, gets its own tab in the one window, with the 
 Where the browser shows in a window, your turn for [a sign-in, a payment, a robot check, or a stuck step](../../hand-over/references/live-view.md#when-it-opens) happens there, with no link:
 
 - **`open --view` takes the same line** as a live view. It puts 🔔 in your chat's tab title, brings the tab to the front unless another turn is open, and prints `HANDOVER_VIEW=window` and no `HANDOVER_LINK`.
-- **The chat says the line, with *Hand back*, the green check:** *Sign in to Netflix on the 🔔 tab in the browser window, then click ✅ at the top right.* On a Mac it adds: *If it's behind, click Camoufox in the Dock.* A payment still asks [the pay question](../../hand-over/references/live-view.md#pay-or-type-a-code) first.
+- **The chat says the line, with *Hand back*, the green check:** *Sign in to Netflix on the 🔔 tab in the browser window, then click ✅ at the top right.* On a Mac it adds: *If it's behind, click Camoucat in the Dock.* A payment still asks [the pay question](../../hand-over/references/live-view.md#pay-or-type-a-code) first.
 - **It ends on *Hand back* or your *done*, never because the page changed.** *Hand back* ends every open turn and wakes each chat. On *done*, the agent runs `hand-over.mjs close`, which ends this chat's turn as `handed-back`. Then it reads the page afresh. While the turn is open, it sends that tab nothing.
 - **With the window off on a Mac or Windows computer**, `open --view` prints `HANDOVER_VIEW=unsupported`, and the step ends with steps for you.
 

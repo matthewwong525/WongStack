@@ -84,15 +84,18 @@ async function site(path, wait = SITE_MS) {
   return response;
 }
 
-/** The ids of the add-ons the installed Camoufox build ships in its own `addons/<name>/` folders, which it loads at
+/** The ids of the add-ons the installed Camoucat build ships in its own `addons/<name>/` folders, which it loads at
  * each start: an agent's copy of one clashes with the browser's own (uBlock Origin's dashboard showed blank). */
 export function builtInGuids(cache = FILES.cache) {
-  const active = readJson(join(cache, 'camoufox', 'config.json'))?.active_version;
+  // The library installs under `camoucat`, but keeps using a `camoufox` folder made before the rename.
+  const root = [join(cache, 'camoucat'), join(cache, 'camoufox')].find(dir => existsSync(dir));
+  const active = root && readJson(join(root, 'config.json'))?.active_version;
   if (typeof active !== 'string') return new Set();
-  const build = join(cache, 'camoufox', active);
+  const build = join(root, active);
   const idOf = manifest => (manifest?.browser_specific_settings ?? manifest?.applications)?.gecko?.id;
   // Linux keeps them beside the binary; a Mac, in the app bundle's Resources, as the library's build_file finds them.
-  const ids = [join(build, 'addons'), join(build, 'Camoufox.app', 'Contents', 'Resources', 'addons')].flatMap(dir => {
+  const bundles = ['Camoucat.app', 'Camoufox.app'].map(app => join(build, app, 'Contents', 'Resources', 'addons'));
+  const ids = [join(build, 'addons'), ...bundles].flatMap(dir => {
     try { return readdirSync(dir).map(name => idOf(readJson(join(dir, name, 'manifest.json')))); } catch { return []; }
   });
   return new Set(ids.filter(Boolean));

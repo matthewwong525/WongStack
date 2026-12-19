@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { boxAt, boxChanged, boxesIn, CAMOUFOX, countScript, FRAMES_SCRIPT, frameSites, hostOf, installedLine, labelFrames, NO_REF_NOTE, refNames, relabel, SECRETS_SCRIPT, fieldScript, hideSecrets, joinPieces, selectorError, sessionName, targetOf, valueIn } from '../../.agents/skills/browser/scripts/browse.mjs';
+import { boxAt, boxChanged, boxesIn, CAMOUFOX, countScript, findPython, FRAMES_SCRIPT, frameSites, hostOf, installedLine, labelFrames, NO_REF_NOTE, refNames, relabel, SECRETS_SCRIPT, fieldScript, hideSecrets, joinPieces, selectorError, sessionName, targetOf, valueIn } from '../../.agents/skills/browser/scripts/browse.mjs';
 import { windowLaunch } from '../../.agents/skills/browser/scripts/browser-server.mjs';
 import { BROWSE_ENV, fakeCamofox, fakePython } from './fixtures/fake-camofox.mjs';
 
@@ -16,7 +16,7 @@ const script = join(repo, '.agents/skills/browser/scripts/browse.mjs');
 const SHOP = 'https://shop.example.com/login';
 const ACCOUNT = 'https://shop.example.com/account';
 
-// A HOME of its own holding a fake Camoufox install, and a fake python3 first on PATH that logs each run and makes
+// A HOME of its own holding a fake Camoucat install, and a fake python3 first on PATH that logs each run and makes
 // a venv as the real install would; `fail-pip` in the control folder fails the library step.
 function fixture(t, options = {}) {
   const home = mkdtempSync(join(tmpdir(), 'wong-test-browse-'));
@@ -61,7 +61,7 @@ test('with no install, a command prints BROWSE_NEEDS=install with the sizes and 
     const out = f.run(...args);
     assert.equal(out.status, 3, args.join(' '));
     assert.equal(out.stdout, 'BROWSE_NEEDS=install\n');
-    assert.match(out.stderr, /Python 3\.10 or newer/);
+    assert.match(out.stderr, /Python 3\.11 to 3\.14/);
     assert.match(out.stderr, /3 GB of disk/);
     assert.match(out.stderr, /700 MB of memory/);
   }
@@ -72,28 +72,31 @@ test('with no install, a command prints BROWSE_NEEDS=install with the sizes and 
 
 test('install makes a venv, installs the pinned library and its build there, and checks both, its temp and cache on disk', t => {
   const f = fixture(t, { installed: false });
-  assert.deepEqual(CAMOUFOX, { python: '0.5.9', build: 'v158.0.1-beta.41' });
-  assert.equal(ok(f, 'install'), 'BROWSE_INSTALLED=yes camoufox 158.0.1-beta.41 library 0.5.9\n', 'and asks nothing about a password manager');
-  const venv = join(f.camofox.install, 'venv', '0.5.9', 'bin', 'python');
+  assert.deepEqual(CAMOUFOX, { python: '0.5.12', build: 'v159.0-beta.48' });
+  assert.equal(ok(f, 'install'), 'BROWSE_INSTALLED=yes camoufox 159.0-beta.48 library 0.5.12\n', 'and asks nothing about a password manager');
+  const venv = join(f.camofox.install, 'venv', '0.5.12', 'bin', 'python');
   const runs = f.camofox.pythonRuns().filter(run => run.args[1] !== '-c');
   assert.deepEqual(runs.map(run => [run.python, run.args.slice(0, 3)]), [
-    [join(f.home, 'bin', 'python3'), ['-m', 'venv', join(f.camofox.install, 'venv', '0.5.9')]],
+    [join(f.home, 'bin', 'python3'), ['-m', 'venv', join(f.camofox.install, 'venv', '0.5.12')]],
     [venv, ['-m', 'pip', 'install']],
-    [venv, ['-m', 'camoufox', 'fetch']],
+    [venv, ['-m', 'camoucat', 'fetch']],
     [venv, ['-I', join(repo, '.agents/skills/browser/scripts/launch-config.py'), '--library']],
   ]);
-  assert.ok(runs[1].args.includes('camoufox[geoip]==0.5.9'), 'pip gets the one pinned version');
-  assert.deepEqual(runs.at(-1).args.slice(3), ['0.5.9', '--build', 'v158.0.1-beta.41', '--check']);
+  assert.ok(runs[1].args.includes('camoucat[geoip]==0.5.12'), 'pip gets the one pinned version');
+  assert.deepEqual(runs.at(-1).args.slice(3), ['0.5.12', '--build', 'v159.0-beta.48', '--check']);
+  // The library looks for the build in its `camoucat` cache folder only once that folder is there.
+  assert.ok(runs[2].cacheFolder, 'the camoucat cache folder is made before the fetch');
   for (const run of runs) {
     assert.equal(run.tmp, join(f.camofox.install, 'tmp'));
     assert.equal(run.cache, join(f.camofox.install, 'cache'), 'the library never sees the default cache folder');
+    assert.equal(run.dnt, '1', 'the library\'s telemetry is off');
   }
   assert.equal(statSync(f.camofox.install).mode & 0o777, 0o700);
 
   f.camofox.set('fail-pip');
   const failed = f.run('install');
   assert.equal(failed.status, 1);
-  assert.equal(failed.stdout, 'BROWSE_ERROR=the install failed at the camoufox library; see the lines above\n');
+  assert.equal(failed.stdout, 'BROWSE_ERROR=the install failed at the camoucat library; see the lines above\n');
   assert.match(failed.stderr, /no space left/, 'pip\'s own lines reach the person');
 });
 
@@ -105,7 +108,7 @@ test('install ends with the default 1Password add, and one that fails saves when
   t.after(() => site.close());
   const out = await f.startWith({ BROWSE_ADDON_SITE: `http://127.0.0.1:${site.address().port}` }, 'install');
   assert.equal(out.status, 0, out.stderr);
-  assert.equal(out.stdout, 'BROWSE_INSTALLED=yes camoufox 158.0.1-beta.41 library 0.5.9\n', 'the person is told nothing');
+  assert.equal(out.stdout, 'BROWSE_INSTALLED=yes camoufox 159.0-beta.48 library 0.5.12\n', 'the person is told nothing');
   assert.deepEqual(asked, ['/api/v5/addons/addon/1password-x-password-manager/?lang=en-US']);
   const { defaults } = JSON.parse(readFileSync(join(f.camofox.install, 'addons.json'), 'utf8'));
   assert.ok(Number.isFinite(defaults['1password-x-password-manager'].failedAt), 'only the failed try\'s time is saved');
@@ -126,15 +129,28 @@ test('an install while the browser runs, maybe for another chat, leaves it runni
   assert.ok(!existsSync(join(f.camofox.install, 'addons.json')));
 });
 
-test('install with no Python 3.10 stops with BROWSE_NEEDS=python and installs nothing', t => {
+test('install with no Python 3.11 to 3.14 stops with BROWSE_NEEDS=python and installs nothing', t => {
   const f = fixture(t, { installed: false });
   const empty = mkdtempSync(join(tmpdir(), 'wong-test-no-python-'));
   t.after(() => rmSync(empty, { recursive: true, force: true }));
   const out = f.runWith({ PATH: empty }, 'install');
   assert.equal(out.status, 3, out.stderr);
   assert.equal(out.stdout, 'BROWSE_NEEDS=python\n');
-  assert.match(out.stderr, /Python 3\.10 or newer/);
+  assert.match(out.stderr, /Python 3\.11 to 3\.14/);
   assert.ok(!existsSync(join(f.camofox.install, 'venv')));
+});
+
+test('findPython takes Python 3.11 to 3.14, not 3.10 or 3.15', t => {
+  const bin = mkdtempSync(join(tmpdir(), 'wong-test-python-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  // A stand-in Python of version `minor`: this computer's python3, told it is that version before the probe runs.
+  const fake = minor => {
+    const file = join(bin, `python3.${minor}`);
+    writeFileSync(file, `#!/bin/sh\nexec python3 -I -c "import sys; sys.version_info = (3, ${minor}, 0, 'final', 0); exec(sys.argv[1])" "$3"\n`, { mode: 0o755 });
+    return file;
+  };
+  assert.equal(findPython([fake(10), fake(15)]), null);
+  assert.equal(findPython([fake(15), fake(11)]), join(bin, 'python3.11'));
 });
 
 test('the server starts in its private folder with the key in a file, never on its command line, and stops', async t => {
@@ -154,7 +170,7 @@ test('the server starts in its private folder with the key in a file, never on i
   assert.ok(!existsSync(join(f.camofox.install, 'server.log')), 'the server keeps no log');
   assert.ok(['profile', 'cache', 'tmp', 'tabs'].every(dir => (statSync(join(f.camofox.install, dir)).mode & 0o777) === 0o700), 'the private folders are the person\'s alone');
 
-  assert.match(ok(f, 'status'), /^BROWSE_INSTALLED=yes camoufox 158\.0\.1-beta\.41 library 0\.5\.9\nBROWSE_SERVER=running\nBROWSE_WINDOW=on\nBROWSE_PROXY=off\nBROWSE_NETWORK=direct \(no upstream proxy\)\nBROWSE_SHOWN=none\n$/);
+  assert.match(ok(f, 'status'), /^BROWSE_INSTALLED=yes camoufox 159\.0-beta\.48 library 0\.5\.12\nBROWSE_SERVER=running\nBROWSE_WINDOW=on\nBROWSE_PROXY=off\nBROWSE_NETWORK=direct \(no upstream proxy\)\nBROWSE_SHOWN=none\n$/);
   ok(f, 'snapshot', '--session', 'a');
   assert.equal(f.camofox.starts(), 1, 'a later command uses the running server');
 
@@ -584,6 +600,7 @@ test("status names the running browser's route from its own server's network sta
   ok(f, 'open', SHOP);
   const pid = f.camofox.serverPid();
   for (const [state, line] of [
+    [{ network: 'upstream', route: 'first', pid }, 'upstream (first proxy)'],
     [{ network: 'upstream', pid }, 'upstream'],
     [{ network: 'upstream', route: 'backup', pid }, 'upstream (backup)'],
     [{ network: 'direct', reason: 'unreachable', pid }, 'direct (upstream unreachable)'],

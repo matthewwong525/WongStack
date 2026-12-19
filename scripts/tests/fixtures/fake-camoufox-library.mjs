@@ -1,18 +1,22 @@
-// Tests only: a stand-in for the Python camoufox library, so launch-config.py runs with no download and no browser.
+// Tests only: a stand-in for the Python camoucat library (formerly camoufox) and its camoucore, so launch-config.py
+// runs with no download and no browser.
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Writes a fake `camoufox` package under `dir` (`installed`: the build `version.json` names, or null; `platform`: a
- * `sys.platform` that a `sitecustomize.py` sets, such as 'darwin'). Returns the folder to put on PYTHONPATH. */
-export function fakeLibrary(dir, { version = '0.5.9', pin = 'v158.0.1-beta.41', installed = '158.0.1-beta.41', country = 'CA', platform = null } = {}) {
+/** Writes fake `camoucat` and `camoucore` packages under `dir` (`installed`: the build `version.json` names, or null;
+ * `platform`: a `sitecustomize.py`'s `sys.platform`, such as 'darwin'). Returns the folder to put on PYTHONPATH. */
+export function fakeLibrary(dir, { version = '0.5.12', pin = 'v159.0-beta.48', installed = '159.0-beta.48', country = 'CA', platform = null } = {}) {
   const lib = join(dir, 'lib');
-  const pkg = join(lib, 'camoufox');
+  const pkg = join(lib, 'camoucat');
+  const core = join(lib, 'camoucore');
   mkdirSync(pkg, { recursive: true });
-  mkdirSync(join(lib, `camoufox-${version}.dist-info`), { recursive: true });
+  mkdirSync(core, { recursive: true });
+  mkdirSync(join(lib, `camoucat-${version}.dist-info`), { recursive: true });
   mkdirSync(join(lib, 'playwright'), { recursive: true });
-  writeFileSync(join(lib, `camoufox-${version}.dist-info`, 'METADATA'), `Metadata-Version: 2.1\nName: camoufox\nVersion: ${version}\n`);
+  writeFileSync(join(lib, `camoucat-${version}.dist-info`, 'METADATA'), `Metadata-Version: 2.1\nName: camoucat\nVersion: ${version}\n`);
   writeFileSync(join(lib, 'playwright', '__init__.py'), '');
   writeFileSync(join(pkg, '__init__.py'), '');
+  writeFileSync(join(core, '__init__.py'), '');
   if (platform) writeFileSync(join(lib, 'sitecustomize.py'), `import sys\n\nsys.platform = ${JSON.stringify(platform)}\n`);
   const [, pinVersion, pinBuild] = /^v(.*?)-(.*)$/.exec(pin);
   writeFileSync(join(pkg, 'browser_pin.py'), `from types import SimpleNamespace\n\ndef load_pin():\n    return SimpleNamespace(tag=${JSON.stringify(pin)}, version=${JSON.stringify(pinVersion)}, build=${JSON.stringify(pinBuild)})\n`);
@@ -23,9 +27,9 @@ export function fakeLibrary(dir, { version = '0.5.9', pin = 'v158.0.1-beta.41', 
     writeFileSync(join(build, 'version.json'), JSON.stringify({ version: buildVersion, build: buildName }));
   }
   writeFileSync(join(pkg, 'multiversion.py'), `def get_active_path():\n    return ${installed ? JSON.stringify(build) : 'None'}\n`);
-  writeFileSync(join(pkg, 'ip.py'), `def public_ip(proxy=None):\n    if ${country ? 'False' : 'True'}:\n        raise RuntimeError('offline')\n    return '203.0.113.7'\n`);
-  writeFileSync(join(pkg, 'geolocation.py'), `from types import SimpleNamespace\n\ndef get_geolocation(ip):\n    return SimpleNamespace(locale=SimpleNamespace(region=${JSON.stringify(country ?? '')}))\n`);
-  writeFileSync(join(pkg, 'fingerprints.py'), "import secrets\n\ndef generate_fingerprint(os=None):\n    return {'navigator': {'userAgent': 'Firefox/158.0'}, 'seed': secrets.token_hex(8), 'os': os}\n");
+  writeFileSync(join(core, 'ip.py'), `def public_ip(proxy=None):\n    if ${country ? 'False' : 'True'}:\n        raise RuntimeError('offline')\n    return '203.0.113.7'\n`);
+  writeFileSync(join(core, 'geolocation.py'), `from types import SimpleNamespace\n\ndef get_geolocation(ip):\n    return SimpleNamespace(locale=SimpleNamespace(region=${JSON.stringify(country ?? '')}))\n`);
+  writeFileSync(join(pkg, 'fingerprints.py'), "import secrets\n\ndef generate_fingerprint(os=None):\n    return {'navigator': {'userAgent': 'Firefox/159.0'}, 'seed': secrets.token_hex(8), 'os': os}\n");
   // The real library prints progress; the fake prints too, to show it stays off stdout.
   writeFileSync(join(pkg, 'utils.py'), [
     'def launch_options(**kwargs):',

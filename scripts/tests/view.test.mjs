@@ -231,12 +231,12 @@ const UNIX = `Num       RefCount Protocol Flags    Type St Inode Path
 0000000000000000: 00000002 00000000 00010000 0001 01 558 /run/user/0/bus
 `;
 
-test('the screen is the DISPLAY of the server\'s camoufox-bin child, not of its other children', t => {
+test('the screen is the DISPLAY of the server\'s camoucat-bin child, or camoufox-bin before 159, not of its other children', t => {
   const proc = procTree(t, {
     40: { name: 'node', parent: 1, env: { DISPLAY: ':0' } },
     41: { name: 'Xvfb', parent: 40, env: { DISPLAY: ':0' } },
     42: { name: 'Web Content (x)', parent: 40, env: { DISPLAY: ':3' } },
-    43: { name: 'camoufox-bin', parent: 40, env: { HOME: '/root', DISPLAY: ':97', LANG: 'C' } },
+    43: { name: 'camoucat-bin', parent: 40, env: { HOME: '/root', DISPLAY: ':97', LANG: 'C' } },
     44: { name: 'camoufox-bin', parent: 7, env: { DISPLAY: ':5' } },
   });
   assert.equal(screenOf(40, proc), ':97');
@@ -248,7 +248,7 @@ test('the screen is the DISPLAY of the server\'s camoufox-bin child, not of its 
 test('with no DISPLAY to read, the screen is the X socket the server\'s Xvfb child holds', t => {
   const processes = {
     41: { name: 'Xvfb', parent: 40, fds: { 0: '/dev/null', 3: 'socket:[557]', 4: 'socket:[555]', 5: 'socket:[556]', 6: 'anon_inode:[eventpoll]' } },
-    43: { name: 'camoufox-bin', parent: 40, env: { HOME: '/root' } },
+    43: { name: 'camoucat-bin', parent: 40, env: { HOME: '/root' } },
   };
   assert.equal(screenOf(40, procTree(t, processes, { unix: UNIX })), ':98');
   assert.equal(screenOf(40, procTree(t, processes)), null, 'no socket table to read');
@@ -416,7 +416,7 @@ test('a browser pop-up, such as an add-on\'s, stays in front: no poll or fit rai
   assert.deepEqual([popupOpen(':97'), live.popupOpen()], [false, false]);
   f.set('popup');
   assert.deepEqual([popupOpen(':97'), live.popupOpen()], [true, true]);
-  assert.ok(f.tools.calls('xdotool').some(args => args.join(' ') === 'search --onlyvisible --classname ^Camoufox$'), 'a pop-up is a shown window named Camoufox');
+  assert.ok(f.tools.calls('xdotool').some(args => args.join(' ') === 'search --onlyvisible --classname ^Camou(cat|fox)$'), 'a pop-up is a shown window named Camoucat, or Camoufox before 159');
   live.front();
   live.front();
   await live.fit('phone');

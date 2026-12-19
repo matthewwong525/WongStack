@@ -370,7 +370,7 @@ test('a taken port leaves no reason, so browse.mjs tries another port; a failed 
   await new Promise(done => free.close(done));
   const failed = await startOn(port);
   assert.equal(failed.code, 1);
-  assert.match(failed.left.error, /camoufox library is not installed/);
+  assert.match(failed.left.error, /camoucat library is not installed/);
 });
 
 test('a step that never ends times out, and the next step on that tab still runs', async () => {
