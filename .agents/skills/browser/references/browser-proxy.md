@@ -37,7 +37,8 @@ Only the local proxy holds the lines: the browser gets a local address, never a 
 
 | Value | Meaning |
 |---|---|
-| `upstream` | through the first proxy, or through the backup when no first proxy is saved |
+| `upstream (first proxy)` | through the first proxy, such as a home proxy |
+| `upstream` | through the backup when no first proxy is saved, or a browser that has opened no page yet |
 | `upstream (backup)` | through the backup, because the first proxy failed: the home proxy is off or offline |
 | `direct (upstream unreachable)` | every route failed: this computer's own network |
 | `direct (no upstream proxy)` | the proxy is off, no line is saved, or older scripts started the running browser |

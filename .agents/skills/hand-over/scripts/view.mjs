@@ -157,12 +157,14 @@ function xvfbDisplay(pid, proc) {
   return null;
 }
 
+const BROWSER_BINS = new Set(['camoucat-bin', 'camoufox-bin']);
+
 /** The X display the browser draws on, or null when it has none: the one its server recorded, else `DISPLAY` of
- * the server's `camoufox-bin` child, else the socket of its `Xvfb` child. */
+ * the server's `camoucat-bin` (before 159, `camoufox-bin`) child, else the socket of its `Xvfb` child. */
 export function screenOf(server = serverPid(), proc = '/proc', recorded = proc === '/proc' && server === serverPid() ? serverDisplay() : null) {
   if (recorded) return recorded;
   const children = server ? childrenOf(server, proc) : [];
-  for (const { pid } of children.filter(child => child.name === 'camoufox-bin')) {
+  for (const { pid } of children.filter(child => BROWSER_BINS.has(child.name))) {
     const display = readText(join(proc, String(pid), 'environ')).split('\0').find(entry => entry.startsWith('DISPLAY='))?.slice(8);
     if (display) return display;
   }
@@ -245,9 +247,9 @@ function fitWindows(display, screen) {
 }
 
 /** The id of each browser pop-up that shows on `display`, such as an add-on's toolbar pop-up or a menu: Firefox draws
- * each as a window of its own, X instance name `Camoufox`, where a page's window is `Navigator`. */
+ * each as its own window, X instance name `Camoucat` (`Camoufox` before 159), where a page's is `Navigator`. */
 function popupIds(display) {
-  try { return xdotool(display, 'search', '--onlyvisible', '--classname', '^Camoufox$').split('\n').filter(Boolean); } catch { return []; }
+  try { return xdotool(display, 'search', '--onlyvisible', '--classname', '^Camou(cat|fox)$').split('\n').filter(Boolean); } catch { return []; }
 }
 
 /** True while a browser pop-up shows on `display`. */

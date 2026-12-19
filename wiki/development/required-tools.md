@@ -10,19 +10,19 @@ WongStack runs on a small toolchain. A repo that has installed the payload needs
 | `openspec` | The planning layer the workflow verbs front. It is distributed only as an npm package, so it runs on Node. |
 | `curl` | [Setup's provisioning](#the-cloudflare-stack-pack) drives the Cloudflare API with it, and `/verify`'s request and state probes use it. |
 
-Core reads remain dependency-free: **no `jq`, no `python` (only [Camoufox](#installing-camoufox) needs it), and no project-language toolchain**. [Document search](document-retrieval.md) is one of them: it uses Node's built-in modules, needs no setup, and installs or downloads nothing.
+Core reads remain dependency-free: **no `jq`, no `python` (only [Camoucat](#installing-camoufox) needs it), and no project-language toolchain**. [Document search](document-retrieval.md) is one of them: it uses Node's built-in modules, needs no setup, and installs or downloads nothing.
 
-**One core verb adds one tool: [`/verify`](staging-walkthrough.md) needs `agent-browser` — and only for browser journeys. A private link adds one more, `cloudflared`, browsing as you adds Camoufox, a live view adds three small tools, and shopping adds Shop's command.**
+**One core verb adds one tool: [`/verify`](staging-walkthrough.md) needs `agent-browser` — and only for browser journeys. A private link adds one more, `cloudflared`, browsing as you adds Camoucat, a live view adds three small tools, and shopping adds Shop's command.**
 
 | Tool | Why |
 |---|---|
 | `agent-browser` | The browser [`/verify`](../../.agents/skills/verify/SKILL.md) drives for UI journeys, carrying its own Chrome. Setup offers it up front, in its one install question. On any other machine, `/verify` installs it the first time a browser journey needs it, and says so. Its request and state probes ride on `curl` and existing commands, so a walk with no UI journeys needs no browser at all. |
 | `cloudflared` | Cloudflare's free tunnel tool, which gives every [private link](../../.agents/skills/browser/references/browsing.md#how-private-links-work) (the key link and a live view) an address another device can open. Setup offers it up front, in the same question. On any other machine, the agent asks, then [installs it](#installing-cloudflared) the first time a private link needs it. Even the agent's own computer needs it: there is no local link. A [reply link](reply-links.md) needs it only with no app. |
-| Camoufox | The browser the agent [uses websites in as you](../../.agents/skills/browser/references/browsing.md#saved-browser-logins), which more sites let in. Setup never offers it. The first errand asks, then [installs it](#installing-camoufox) into your home folder. |
+| Camoucat | The browser the agent [uses websites in as you](../../.agents/skills/browser/references/browsing.md#saved-browser-logins), which more sites let in. Setup never offers it. The first errand asks, then [installs it](#installing-camoufox) into your home folder. |
 | Shop's command | What [shopping](../../.agents/skills/shop/references/shopping.md) runs to search Shop's catalog and pay at its checkout. Setup never offers it. The first shopping request asks, then [installs it](#installing-shops-command) into your home folder. |
 | `x11vnc`, `xdotool`, noVNC | What [a live view](../../.agents/skills/hand-over/references/live-view.md) needs to show you the agent's browser for your turn, on Linux only. Setup never offers them. The first view asks, saying two need admin rights, then [installs them](#installing-the-live-views-tools). |
 
-Each is a **tool, not a toolchain**: nothing is added to your repository — no `package.json`, no dependency entry, no lockfile — which is what lets a Python, Rust, or Go repo walk its own app. A repo that never runs `/verify`, opens a private link, browses as you, meets a robot check, or shops acquires none of them, and every other core verb still needs only the five commands above. The browser is available for ordinary work too, not only inside a walk; `/verify` is just the surface that grades what it sees and posts the evidence.
+Each is a **tool, not a toolchain**: nothing is added to your repository — no `package.json`, no dependency entry, no lockfile — which is what lets a Python, Rust, or Go repo walk its own app. A repo that never runs `/verify`, opens a private link, browses as you, meets a robot check, or shops acquires none of them, and every other core verb still needs only the five commands above. The browser serves ordinary work too; `/verify` only grades what it sees and posts the evidence.
 
 ## Paseo
 
@@ -80,7 +80,7 @@ This heading remains for older links. Memory uses [the company sign-in](memory.m
 
 **Nothing is installed without asking.** Installing a runtime changes the machine, not the repo. When a step needs a tool and it is missing, the skill explains what and why, and asks.
 
-**Setup is the one skill that checks ahead**, because nothing works until its tools exist. Before it writes anything, it checks for `git`, `gh` (not on [the Artifacts route](../stack/artifacts-route.md)), Node.js, and `openspec`, and asks once to install the missing ones ([get the computer ready](https://github.com/matthewwong525/WongStack/blob/main/.agents/skills/wong-setup/references/tools.md)). The same question covers `agent-browser` and `cloudflared`, so nothing stops later to ask; a failed install of either is named and skipped, since setup finishes without them. The owner's memory waits for `cloudflared`, which signs them in once. It uses the system package manager — Homebrew when it is already there, `winget`, or `apt` — only when that needs no password, because an agent can't type one. Otherwise it installs into your home folder, `~/.local`, which also works on managed laptops. It never installs a package manager. It also offers [the background helper](../stack/live-line.md#the-helper). Every other skill keeps point-of-need installs: on a machine setup didn't ready, or where a helper failed, `/verify` adds its browser the first time it needs one, and a private link its tunnel tool. An errand on your accounts always asks for [Camoufox](#installing-camoufox) itself, and a shopping request for [Shop's command](#installing-shops-command).
+**Setup is the one skill that checks ahead**, because nothing works until its tools exist. Before it writes anything, it checks for `git`, `gh` (not on [the Artifacts route](../stack/artifacts-route.md)), Node.js, and `openspec`, and asks once to install the missing ones ([get the computer ready](https://github.com/matthewwong525/WongStack/blob/main/.agents/skills/wong-setup/references/tools.md)). The same question covers `agent-browser` and `cloudflared`, so nothing stops later to ask; a failed install of either is named and skipped, since setup finishes without them. The owner's memory waits for `cloudflared`, which signs them in once. It uses the system package manager — Homebrew when it is already there, `winget`, or `apt` — only when that needs no password, because an agent can't type one. Otherwise it installs into your home folder, `~/.local`, which also works on managed laptops. It never installs a package manager. It also offers [the background helper](../stack/live-line.md#the-helper). Every other skill keeps point-of-need installs: on a machine setup didn't ready, or where a helper failed, `/verify` adds its browser the first time it needs one, and a private link its tunnel tool. An errand on your accounts always asks for [Camoucat](#installing-camoufox) itself, and a shopping request for [Shop's command](#installing-shops-command).
 
 ### Installing `cloudflared`
 
@@ -98,11 +98,11 @@ Setup and a first private link install it from Cloudflare's own channel:
 
 ### Installing Camoufox
 
-The first errand on your accounts asks once, then runs [`browse.mjs install`](../../.agents/skills/browser/scripts/browse.mjs):
+Camoucat was Camoufox before 159. The first errand on your accounts asks once, then runs [`browse.mjs install`](../../.agents/skills/browser/scripts/browse.mjs):
 
-- **What it needs.** Python 3.10 or newer with `venv` (else `BROWSE_NEEDS=python`), 3 GB of disk, 700 MB of memory, and no admin password. A Linux computer that sends [the link](../../.agents/skills/browser/references/browser-window.md#where-it-shows) also needs `Xvfb`.
-- **What it installs.** The pinned [`camoufox`](https://pypi.org/project/camoufox/) Python library and the build it pins, whose disguise it makes. A start refuses a pair that disagrees.
-- **Where it goes.** `~/.wong-stack/camoufox/`: the library in `venv/`, the build in `cache/`, your site logins in `profile/`, and its own temp folder on disk.
+- **What it needs.** Python 3.11 to 3.14 with `venv` (else `BROWSE_NEEDS=python`), 3 GB of disk, 700 MB of memory, and no admin password. A Linux computer that sends [the link](../../.agents/skills/browser/references/browser-window.md#where-it-shows) also needs `Xvfb`.
+- **What it installs.** The pinned [`camoucat`](https://pypi.org/project/camoucat/) Python library and the build it pins, whose disguise it makes. A start refuses a pair that disagrees. Telemetry off: `DO_NOT_TRACK=1`.
+- **Where it goes.** `~/.wong-stack/camoufox/`: the library in `venv/`, the build in `cache/camoucat/`, your site logins in `profile/`, and its own temp folder on disk.
 - **To remove it,** stop the browser, then delete `~/.wong-stack/camoufox/`. Delete an older install's `~/.wong-stack/camofox/` and `~/.cache/camoufox` once the new browser has your logins.
 
 ### Installing the live view's tools
@@ -159,7 +159,7 @@ One exception, and its tools stay in CI. Every new install takes the Cloudflare 
 
 That's why provisioning is `curl`-first even though `npx wrangler` would be shorter: reaching for it would add an app dependency to the one flow that has to work on a fresh computer.
 
-So the five-command guarantee stays literally true for every repo: the pack adds tools to *its* repo's deploy pipeline, not to WongStack.
+So the five-command guarantee stays true for every repo: the pack adds tools to *its* repo's deploy pipeline, not to WongStack.
 
 ## Working with JSON
 
@@ -183,6 +183,6 @@ Reach for a shell pipeline only when you need determinism or volume — parsing 
 
 ## Adding a dependency
 
-Don't, unless the payload genuinely can't work without it. If a change seems to need a new tool, the first question is whether `gh`, `git`, or the agent itself can already do the job. If a new tool is truly required, it belongs in this page, in [the preconditions](../../.agents/skills/save/references/preconditions.md) when a verb must check it, and in the `CHANGELOG.md` entry for that change — a downstream repo shouldn't discover it by failing.
+Don't, unless the payload can't work without it. If a change seems to need a new tool, the first question is whether `gh`, `git`, or the agent itself can already do the job. If a new tool is truly required, it belongs in this page, in [the preconditions](../../.agents/skills/save/references/preconditions.md) when a verb must check it, and in the `CHANGELOG.md` entry for that change — a downstream repo shouldn't discover it by failing.
 
 Other development processes live in [Development](README.md).

@@ -378,22 +378,22 @@ test('--dry-run prints what every stage would change and writes nothing', async 
   assert.doesNotMatch(f.calls(), /npm install/);
 });
 
-const CAMOUFOX_FILE = "export const CAMOUFOX = { python: '0.5.9', build: 'v158.0.1-beta.41' };\n";
-/** A fetchJson that answers PyPI with `camoufox` as its newest version, and every other address with the Node index. */
-const withPypi = camoufox => async url => (url === 'https://pypi.org/pypi/camoufox/json' ? { info: { version: camoufox } } : NODE_INDEX);
+const CAMOUFOX_FILE = "export const CAMOUFOX = { python: '0.5.12', build: 'v159.0-beta.48' };\n";
+/** A fetchJson that answers PyPI with `camoucat` as its newest version, and every other address with the Node index. */
+const withPypi = camoucat => async url => (url === 'https://pypi.org/pypi/camoucat/json' ? { info: { version: camoucat } } : NODE_INDEX);
 
 test('the Camoufox pin is surveyed and never moved: a newer library is handed to the person with the rule', async t => {
   const f = fixture(t);
   write(f.root, CAMOUFOX_PIN, CAMOUFOX_FILE);
-  const current = await f.go({ fetchJson: withPypi('0.5.9') });
+  const current = await f.go({ fetchJson: withPypi('0.5.12') });
   assert.equal(current.code, 0, current.out);
-  assert.match(current.out, /^camoufox 0\.5\.9 current, build v158\.0\.1-beta\.41 pinned$/m);
+  assert.match(current.out, /^camoucat 0\.5\.12 current, build v159\.0-beta\.48 pinned$/m);
   assert.doesNotMatch(current.out, /needs you/);
 
   const newer = await f.go({ fetchJson: withPypi('0.6.0') });
   assert.equal(newer.code, 0, newer.out);
-  assert.match(newer.out, /^camoufox 0\.5\.9 -> 0\.6\.0 pinned, build v158\.0\.1-beta\.41$/m);
-  assert.match(newer.out, /^needs you: camoufox 0\.5\.9 -> 0\.6\.0: move the library and the build it pins in \.agents\/skills\/browser\/scripts\/browse\.mjs together, and only after a login saves and survives a restart on a real Camoufox with them$/m);
+  assert.match(newer.out, /^camoucat 0\.5\.12 -> 0\.6\.0 pinned, build v159\.0-beta\.48$/m);
+  assert.match(newer.out, /^needs you: camoucat 0\.5\.12 -> 0\.6\.0: move the library and the build it pins in \.agents\/skills\/browser\/scripts\/browse\.mjs together, and only after a login saves and survives a restart on a real Camoucat with them$/m);
   assert.match(newer.out, /^status: needs-agent$/m);
   assert.equal(f.read(CAMOUFOX_PIN), CAMOUFOX_FILE, 'the pin is left as it is');
   assert.doesNotMatch(f.calls(), /npm install|pip/);
@@ -406,7 +406,7 @@ test('a browse.mjs that pins nothing fails the survey, and a repo without it ski
   write(f.root, CAMOUFOX_PIN, "export const CAMOUFOX = { python: 'latest' };\n");
   const unpinned = await f.go();
   assert.equal(unpinned.code, 1);
-  assert.match(unpinned.out, /^FAIL \.agents\/skills\/browser\/scripts\/browse\.mjs — names no pinned Camoufox library and build$/m);
+  assert.match(unpinned.out, /^FAIL \.agents\/skills\/browser\/scripts\/browse\.mjs — names no pinned Camoucat library and build$/m);
 });
 
 const VIEWER_FILE = "export const VIEWER = { version: '1.6.0', url: 'https://example.invalid/v1.6.0.tar.gz', sha256: 'abc' };\n";

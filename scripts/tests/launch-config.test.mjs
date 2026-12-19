@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { fakeLibrary } from './fixtures/fake-camoufox-library.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../.agents/skills/browser/scripts/launch-config.py', import.meta.url));
-const PINS = ['--library', '0.5.9', '--build', 'v158.0.1-beta.41'];
+const PINS = ['--library', '0.5.12', '--build', 'v159.0-beta.48'];
 /** The system the browser tells sites: this computer's own. */
 const HOST_OS = { darwin: 'macos', win32: 'windows' }[process.platform] ?? 'linux';
 
@@ -33,8 +33,8 @@ test('the launch config is one JSON line: versions, the context options, English
   assert.equal(status, 0);
   assert.equal(stdout.trim().split('\n').length, 1, 'the library\'s own lines stay off stdout');
   assert.deepEqual(Object.keys(out).sort(), ['build', 'driver', 'library', 'locale', 'options']);
-  assert.equal(out.library, '0.5.9');
-  assert.equal(out.build, '158.0.1-beta.41');
+  assert.equal(out.library, '0.5.12');
+  assert.equal(out.build, '159.0-beta.48');
   assert.equal(out.locale, 'en-CA');
   assert.match(out.driver, /playwright[/\\]driver[/\\]package$/);
   const { given, ...options } = out.options;
@@ -59,15 +59,15 @@ test('--window shows the browser on the computer\'s own screen, with no virtual 
 });
 
 test('--check gives only the versions', () => {
-  assert.deepEqual(run({}, '--check').out, { library: '0.5.9', build: '158.0.1-beta.41' });
+  assert.deepEqual(run({}, '--check').out, { library: '0.5.12', build: '159.0-beta.48' });
 });
 
 test('a library, pin or build that disagrees is refused, naming the part to install', () => {
   for (const [library, needs, reason] of [
-    [{ version: '0.5.8' }, 'library', /library is 0\.5\.8, not 0\.5\.9/],
-    [{ pin: 'v159.0.0-beta.1' }, 'pins', /pins v159\.0\.0-beta\.1, not v158\.0\.1-beta\.41/],
-    [{ installed: '158.0.0-beta.40' }, 'build', /158\.0\.1-beta\.41 is not installed \(158\.0\.0-beta\.40 is\)/],
-    [{ installed: null }, 'build', /158\.0\.1-beta\.41 is not installed$/],
+    [{ version: '0.5.9' }, 'library', /the camoucat library is 0\.5\.9, not 0\.5\.12/],
+    [{ pin: 'v158.0.1-beta.41' }, 'pins', /camoucat 0\.5\.12 pins v158\.0\.1-beta\.41, not v159\.0-beta\.48/],
+    [{ installed: '158.0.1-beta.41' }, 'build', /the camoucat build 159\.0-beta\.48 is not installed \(158\.0\.1-beta\.41 is\)/],
+    [{ installed: null }, 'build', /159\.0-beta\.48 is not installed$/],
   ]) {
     const { status, out } = run(library);
     assert.equal(status, 3);
@@ -87,7 +87,7 @@ test('the identity is made once per library and build, then each start reuses it
     assert.equal(again.out.fingerprint, 'saved');
     assert.deepEqual(again.out.options.given.fingerprint, first.out.options.given.fingerprint);
     assert.equal(again.out.options.given.proxy.server, 'http://127.0.0.1:4001', 'the proxy and locale still follow each start');
-    const raised = runPinned(['--library', '0.6.0', '--build', 'v159.0.0-beta.1'], { version: '0.6.0', pin: 'v159.0.0-beta.1', installed: '159.0.0-beta.1' }, '--fingerprint', file);
+    const raised = runPinned(['--library', '0.6.0', '--build', 'v160.0-beta.1'], { version: '0.6.0', pin: 'v160.0-beta.1', installed: '160.0-beta.1' }, '--fingerprint', file);
     assert.equal(raised.out.fingerprint, 'new');
     assert.notDeepEqual(raised.out.options.given.fingerprint, first.out.options.given.fingerprint);
     writeFileSync(file, '{not json');

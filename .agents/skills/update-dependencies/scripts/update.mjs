@@ -11,7 +11,7 @@ const USAGE = `Usage: node .claude/skills/update-dependencies/scripts/update.mjs
 
 Surveys and updates the OpenSpec and browser CLIs, the OpenSpec pins, the ui skill's web
 guidance pin, and the app/, scripts/tests/, and site/ dependencies, then checks the OpenSpec
-contract and reports. The Camoufox library's pin in browse.mjs, the live view's viewer pin in view.mjs, and the pin of Shop's
+contract and reports. The Camoucat library's pin in browse.mjs, the live view's viewer pin in view.mjs, and the pin of Shop's
 command in shop.mjs are surveyed and never moved: a newer one is handed to you. Each stage prints
 "== <stage>", a line per item, then "ok", or "FAIL <what> — <error>" and exits 1.
 Run it again after a fix: finished stages report current.
@@ -29,9 +29,10 @@ export const PIN_FILES = [
   '.github/CONTRIBUTING.md',
 ];
 const PROSE_FILE = '.github/CONTRIBUTING.md';
-// The Camoufox library and the build it pins are named in one constant here; a repo without the file skips them.
+// The Camoucat library and the build it pins are named in one constant here; a repo without the file skips them.
 export const CAMOUFOX_PIN = '.agents/skills/browser/scripts/browse.mjs';
-const CAMOUFOX_INDEX = 'https://pypi.org/pypi/camoufox/json';
+// Camoufox is now Camoucat: PyPI's `camoufox` stops at 0.5.11, so newer versions are only under `camoucat`.
+const CAMOUFOX_INDEX = 'https://pypi.org/pypi/camoucat/json';
 // The live view's viewer, noVNC, is pinned by version and by its files' fingerprint in one constant here.
 export const VIEWER_PIN = '.agents/skills/hand-over/scripts/view.mjs';
 // Shop's command is pinned by version and by its package's fingerprint in one constant here.
@@ -285,19 +286,19 @@ async function survey(ctx) {
   }
 }
 
-// The Camoufox pin is read, never moved here: each library version pins its own browser build, so the library and
-// the build move together, by hand, and only once a login saved and came back on a real Camoufox.
+// The Camoucat pin is read, never moved here: each library version pins its own browser build, so the library and
+// the build move together, by hand, and only once a login saved and came back on a real Camoucat.
 async function surveyCamoufox(ctx) {
   if (!existsSync(join(ctx.root, CAMOUFOX_PIN))) return;
   const pin = readCamoufoxPin(readText(ctx, CAMOUFOX_PIN));
-  if (!pin) throw new StageFailure(CAMOUFOX_PIN, 'names no pinned Camoufox library and build');
+  if (!pin) throw new StageFailure(CAMOUFOX_PIN, 'names no pinned Camoucat library and build');
   let index;
   try { index = await ctx.fetchJson(CAMOUFOX_INDEX); } catch (error) { throw new StageFailure(`fetch ${CAMOUFOX_INDEX}`, error.message); }
   const latest = versionOf(String(index?.info?.version ?? ''));
-  if (!latest) throw new StageFailure(`fetch ${CAMOUFOX_INDEX}`, 'names no camoufox version');
-  if (compareVersions(latest, pin.library) <= 0) { ctx.log(`camoufox ${pin.library} current, build ${pin.build} pinned`); return; }
-  ctx.log(`camoufox ${pin.library} -> ${latest} pinned, build ${pin.build}`);
-  needsYou(ctx, `camoufox ${pin.library} -> ${latest}: move the library and the build it pins in ${CAMOUFOX_PIN} together, and only after a login saves and survives a restart on a real Camoufox with them`);
+  if (!latest) throw new StageFailure(`fetch ${CAMOUFOX_INDEX}`, 'names no camoucat version');
+  if (compareVersions(latest, pin.library) <= 0) { ctx.log(`camoucat ${pin.library} current, build ${pin.build} pinned`); return; }
+  ctx.log(`camoucat ${pin.library} -> ${latest} pinned, build ${pin.build}`);
+  needsYou(ctx, `camoucat ${pin.library} -> ${latest}: move the library and the build it pins in ${CAMOUFOX_PIN} together, and only after a login saves and survives a restart on a real Camoucat with them`);
 }
 
 // The viewer's pin is read, never moved here: its version goes with a fingerprint of its files, so the two move

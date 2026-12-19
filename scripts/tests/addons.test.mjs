@@ -192,12 +192,12 @@ test('a file that does not match the site\'s fingerprint, or is not an extension
   assert.match(out.stdout, /^BROWSE_ERROR=the downloaded file does not match the fingerprint the add-on site gives, so nothing was added\n$/);
 });
 
-/** A Camoufox install, as the library lays it out, whose build ships the add-on `guid` in its own `addons/` folder:
- * beside the binary on Linux, in the app bundle's Resources on a Mac. */
-function shipInBrowser(guid, { mac = false } = {}) {
-  const cache = join(DIR, 'cache', 'camoufox');
-  const active = 'browsers/official/158.0.1-beta.41-3f2eb1d0';
-  const dir = join(cache, active, ...(mac ? ['Camoufox.app', 'Contents', 'Resources'] : []), 'addons', 'UBO');
+/** A Camoucat install, as the library lays it out, whose build ships the add-on `guid` in its own `addons/` folder:
+ * beside the binary on Linux, in the app bundle's Resources on a Mac. `old` lays it out as Camoufox did before 159. */
+function shipInBrowser(guid, { mac = false, old = false } = {}) {
+  const cache = join(DIR, 'cache', old ? 'camoufox' : 'camoucat');
+  const active = old ? 'browsers/official/158.0.1-beta.41-3f2eb1d0' : 'browsers/official/159.0-beta.48';
+  const dir = join(cache, active, ...(mac ? [old ? 'Camoufox.app' : 'Camoucat.app', 'Contents', 'Resources'] : []), 'addons', 'UBO');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(cache, 'config.json'), JSON.stringify({ active_version: active }));
   writeFileSync(join(dir, 'manifest.json'), manifest(guid));
@@ -207,6 +207,16 @@ test('a Mac build\'s add-ons, in its app bundle, count as built in too', () => {
   reset();
   shipInBrowser(BLOCKER.guid, { mac: true });
   assert.deepEqual(addons.builtInGuids(), new Set([BLOCKER.guid]));
+});
+
+test('a build in the camoufox folder made before the rename counts too, and the camoucat folder wins when both are there', () => {
+  for (const mac of [false, true]) {
+    reset();
+    shipInBrowser(BLOCKER.guid, { mac, old: true });
+    assert.deepEqual(addons.builtInGuids(), new Set([BLOCKER.guid]), mac ? 'Camoufox.app' : 'addons');
+  }
+  shipInBrowser(FEATURED.guid);
+  assert.deepEqual(addons.builtInGuids(), new Set([FEATURED.guid]));
 });
 
 test('an add-on added before the browser shipped it is not loaded at start, and its remove keeps the browser\'s copy\'s data', async () => {

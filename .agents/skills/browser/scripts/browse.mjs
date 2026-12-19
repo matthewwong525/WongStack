@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Installs, starts, and drives Camoufox, the browser the agent uses websites in as the person; the only script that
+// Installs, starts, and drives Camoucat, the browser the agent uses websites in as the person; the only script that
 // talks to its server. Exit codes: 0 ok · 1 failed · 2 usage · 3 the browser is not installed. Node built-ins only.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -67,14 +67,14 @@ const USAGE = `usage: browse.mjs <command> [--session <name>]
 
 /** The only versions installed, moved together: the library's disguise is made for the build it pins, and
  * launch-config.py refuses a start when the library, its pin and the installed build disagree. */
-export const CAMOUFOX = { python: '0.5.9', build: 'v158.0.1-beta.41' };
+export const CAMOUFOX = { python: '0.5.12', build: 'v159.0-beta.48' };
 const CHECKS = ['checkbox', 'radio', 'switch', 'menuitemcheckbox'];
 const SCRIPT_CLICK_NOTE = 'The click reached the page only through its own script, which a site may ignore: read the page again, then offer the live view that stays open, not more clicks.';
 const QUEUED_NOTE = 'An older running browser holds this click for the person\'s turn in another chat\'s tab. Run `browse.mjs wait-click` in the background, and take no other step on this page until it ends; it stops by itself after 3 minutes.';
 const BEHIND_NOTE = 'The person is using the browser in another chat\'s tab, so that tab stays in front. This tab keeps working behind it; run front again once their turn ends.';
 export const NO_REF_NOTE = '- note: some boxes have no ref; read the page again or use a selector';
-const NEEDS = 'the browser, Camoufox, is not installed. It needs Python 3.10 or newer, about 3 GB of disk, and about 700 MB of memory while it runs. Ask the person, then run `browse.mjs install`.';
-const PYTHON_NEEDS = 'the browser needs Python 3.10 or newer with its venv module, and this computer has none. Install it (Debian or Ubuntu: `sudo apt install python3 python3-venv`), then run `browse.mjs install`.';
+const NEEDS = 'the browser, Camoucat (formerly Camoufox), is not installed. It needs Python 3.11 to 3.14, about 3 GB of disk, and about 700 MB of memory while it runs. Ask the person, then run `browse.mjs install`.';
+const PYTHON_NEEDS = 'the browser needs Python 3.11 to 3.14 with its venv module, and this computer has none. Install it (Debian or Ubuntu: `sudo apt install python3 python3-venv`), then run `browse.mjs install`.';
 const USER = 'me';
 const DIR = join(homedir(), '.wong-stack', 'camoufox');
 /** The browser's files. A venv per library version keeps the last one until a new one installs and checks. */
@@ -387,16 +387,16 @@ export function boxChanged(before, now) {
   return before[0] === 'radio' ? now[2] === true : now[2] !== before[2];
 }
 
-/** The small environment Python runs in. The library copies it into the browser's, and with no `XDG_CACHE_HOME`
- * of its own it deletes `~/.cache/camoufox`, the old camofox build's folder. */
+/** The small environment Python runs in, copied into the browser's. Its own `XDG_CACHE_HOME` keeps the library off
+ * `~/.cache/camoufox`, the old camofox build's folder; `DO_NOT_TRACK` keeps the library's telemetry off. */
 export function pythonEnv(env = process.env) {
-  return { PATH: env.PATH ?? '/usr/bin:/bin', HOME: homedir(), LANG: 'C.UTF-8', XDG_CACHE_HOME: FILES.cache, TMPDIR: FILES.tmp };
+  return { PATH: env.PATH ?? '/usr/bin:/bin', HOME: homedir(), LANG: 'C.UTF-8', XDG_CACHE_HOME: FILES.cache, TMPDIR: FILES.tmp, DO_NOT_TRACK: '1' };
 }
 
 /** launch-config.py's answer for `args`: `{library, build, ...}`, or `{error, needs}`. With no venv, the library
  * is missing. It runs without blocking, since its country lookup goes through this process's forwarder. */
 export async function launchConfig(args, { python = PYTHON } = {}) {
-  if (!existsSync(python)) return { error: 'the camoufox library is not installed', needs: 'library' };
+  if (!existsSync(python)) return { error: 'the camoucat library is not installed', needs: 'library' };
   const child = spawn(python, ['-I', LAUNCH_CONFIG, '--library', CAMOUFOX.python, '--build', CAMOUFOX.build, ...args], { env: pythonEnv(), stdio: ['ignore', 'pipe', 'pipe'], timeout: CONFIG_MS });
   let out = '';
   let err = '';
@@ -436,9 +436,9 @@ function privateDirs() {
   for (const dir of [DIR, FILES.tmp, FILES.tabs, FILES.profile, FILES.cache]) mkdirSync(dir, { recursive: true, mode: 0o700 });
 }
 
-/** The first Python 3.10 or newer on PATH that can make a venv, or null. */
-export function findPython(names = ['python3', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10', 'python']) {
-  const probe = 'import sys, venv, ensurepip; sys.exit(0 if sys.version_info >= (3, 10) else 1)';
+/** The first Python 3.11 to 3.14 on PATH that can make a venv, or null: the library refuses 3.15. */
+export function findPython(names = ['python3', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python']) {
+  const probe = 'import sys, venv, ensurepip; sys.exit(0 if (3, 11) <= sys.version_info < (3, 15) else 1)';
   return names.find(name => spawnSync(name, ['-I', '-c', probe], { stdio: 'ignore', timeout: 20_000 }).status === 0) ?? null;
 }
 
@@ -452,8 +452,10 @@ async function install() {
     if (done.status !== 0) throw new BrowseError(`the install failed at ${what}; see the lines above`);
   };
   if (!installed()) run(system, ['-m', 'venv', FILES.venv], 'the Python venv');
-  run(PYTHON, ['-m', 'pip', 'install', '--disable-pip-version-check', '--quiet', `camoufox[geoip]==${CAMOUFOX.python}`], 'the camoufox library');
-  run(PYTHON, ['-m', 'camoufox', 'fetch'], 'the Camoufox build');
+  run(PYTHON, ['-m', 'pip', 'install', '--disable-pip-version-check', '--quiet', `camoucat[geoip]==${CAMOUFOX.python}`], 'the camoucat library');
+  // The browser makes an empty `camoucat` cache folder at its first start, and the library then looks only there.
+  mkdirSync(join(FILES.cache, 'camoucat'), { recursive: true, mode: 0o700 });
+  run(PYTHON, ['-m', 'camoucat', 'fetch'], 'the Camoucat build');
   const check = await launchConfig(['--check']);
   if (check.error) throw new BrowseError(`the install finished, but ${check.error}`);
   // A running browser may be another chat's: its next start makes the default add instead.

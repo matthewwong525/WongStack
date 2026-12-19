@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 export const NETWORK_FILE = join(homedir(), '.wong-stack', 'camoufox', 'network.json');
 const NETWORK = {
   upstream: { network: 'upstream' },
+  first: { network: 'upstream', route: 'first' },
   backup: { network: 'upstream', route: 'backup' },
   none: { network: 'direct', reason: 'no-upstream' },
   unreachable: { network: 'direct', reason: 'unreachable' },
@@ -20,7 +21,10 @@ const NETWORK = {
 export function networkLine(state, serverPid) {
   if (!serverPid) return 'unknown (browser stopped)';
   if (state?.pid !== serverPid) return 'direct (no upstream proxy)';
-  if (state.network === 'upstream') return state.route === 'backup' ? 'upstream (backup)' : 'upstream';
+  if (state.network === 'upstream') {
+    if (state.route === 'first') return 'upstream (first proxy)';
+    return state.route === 'backup' ? 'upstream (backup)' : 'upstream';
+  }
   return state.reason === 'unreachable' ? 'direct (upstream unreachable)' : 'direct (no upstream proxy)';
 }
 
@@ -171,7 +175,7 @@ export async function startForwarder({ connectMs = 15_000, startMs = 5000, downM
   const note = networkNote(networkFile);
   // Each route records its own state; the upstream behind a first proxy is the backup.
   const routes = [
-    first && { proxy: first, state: NETWORK.upstream, first: true },
+    first && { proxy: first, state: NETWORK.first, first: true },
     upstream && { proxy: upstream, state: first ? NETWORK.backup : NETWORK.upstream },
   ].filter(Boolean);
   let downUntil = 0;

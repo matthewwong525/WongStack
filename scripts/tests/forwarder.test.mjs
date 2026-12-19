@@ -347,7 +347,7 @@ test('first proxy on: it carries tunnels and plain requests with no login, and t
   assert.equal((await viaProxy(p.port, `http://${SITE_HOST}/home`)).body, 'gateway:GET /home ');
   assert.deepEqual(home.seen.map(({ kind, auth }) => [kind, auth]), [['connect', undefined], ['http', undefined]]);
   assert.equal(backup.seen.length, 0);
-  assert.deepEqual(read(file), { network: 'upstream' });
+  assert.deepEqual(read(file), { network: 'upstream', route: 'first' });
 });
 
 test('first proxy down: the same tunnel goes through the backup, the first waits its skip time, then is tried again', async t => {
@@ -370,7 +370,7 @@ test('first proxy down: the same tunnel goes through the backup, the first waits
   assert.equal((await tunnel(p.port, `${SITE_HOST}:443`)).echo, 'echo:ping');
   assert.equal(home.seen.length, 2);
   assert.equal(backup.seen.length, 3);
-  assert.deepEqual(read(file), { network: 'upstream' });
+  assert.deepEqual(read(file), { network: 'upstream', route: 'first' });
 });
 
 test('a first proxy that never answers moves the tunnel to the backup', async t => {
@@ -494,6 +494,7 @@ test('closing the forwarder deletes its network state, but not a state another s
 });
 
 test('the status line names each route, and a state from another process or none reads as no upstream', () => {
+  assert.equal(networkLine({ network: 'upstream', route: 'first', pid: 7 }, 7), 'upstream (first proxy)');
   assert.equal(networkLine({ network: 'upstream', pid: 7 }, 7), 'upstream');
   assert.equal(networkLine({ network: 'upstream', route: 'backup', pid: 7 }, 7), 'upstream (backup)');
   assert.equal(networkLine({ network: 'direct', reason: 'no-upstream', pid: 7 }, 7), 'direct (no upstream proxy)');

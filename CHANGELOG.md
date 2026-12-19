@@ -3,6 +3,18 @@
 `/wong-sync` reads the entries newer than your installed version
 (`.claude/.wong-stack.json`) as context for planning the update. Newest first.
 
+## Next (minor) — The agent's browser is now Camoucat 159
+
+- **The browser moves to Camoucat.** Camoufox has a new name, Camoucat. The `camoufox` library on PyPI stops at 0.5.11, so the browser can get no new version under the old name. The install now takes the `camoucat` library 0.5.12 and its Firefox build `v159.0-beta.48` ([installing it](wiki/development/required-tools.md#installing-camoufox)). Your logins stay: the browser keeps its folder, `~/.wong-stack/camoufox/`.
+- **The install needs Python 3.11 to 3.14.** The new library does not work on Python 3.10 or 3.15. With no Python in that range, the install stops with `BROWSE_NEEDS=python`.
+- **The library's telemetry is off.** The new library can send counts of the sites that let it in or block it. The browser now runs it with `DO_NOT_TRACK=1`, so it sends nothing.
+- **The install puts the build where the browser looks.** At its first start, the browser makes an empty `camoucat` cache folder, and the library then looks only there. The install now makes that folder before it gets the build, so the build is not missing after a start.
+- **The live view finds the new browser.** The browser now runs as `camoucat-bin`, and its pop-ups, such as an add-on's, are `Camoucat` windows. The live view finds both the new and the old names, so a pop-up stays open during your turn. On a Mac, click *Camoucat* in the Dock to bring the window to the front.
+- **The status names the first proxy.** When the first proxy carries the traffic, `browse.mjs status` prints `BROWSE_NETWORK=upstream (first proxy)`. Before, it printed `upstream`, the same as the backup with no first proxy ([check the live route](.agents/skills/browser/references/browser-proxy.md#check-the-live-route)).
+- **The dependency update checks the new library.** It now reads the newest version from `camoucat` on PyPI, not from `camoufox`.
+
+**Updating.** The next errand on your accounts asks once to install the new browser, then installs it. It needs Python 3.11 to 3.14. Your logins stay. The browser gets a new device identity for the new version, so some sites can ask you to confirm the device by an email or a code. All the WongStack projects on one computer share one browser: update them together, or a project on an older version asks to install the older browser again. When the new browser works, you can delete `~/.wong-stack/camoufox/venv/0.5.9/` and the older build in `~/.wong-stack/camoufox/cache/camoufox/` to free disk.
+
 ## 62.2.4 — Memory finds live-view facts on their own
 
 - **The live view is a memory topic.** Facts about the live view, such as its Hand back button, its fit on a phone, or its tunnel, now lead to [the live view page](.agents/skills/hand-over/references/live-view.md) when a chat pulls them. Before, they sat only in the large browser topic.

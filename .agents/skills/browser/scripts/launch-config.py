@@ -1,4 +1,4 @@
-"""Prints the shared browser's launch config from the official camoufox library, as one JSON line.
+"""Prints the shared browser's launch config from the official camoucat library (formerly camoufox), as one JSON line.
 
 usage: launch-config.py --library <version> --build <tag> [--check] [--proxy <url>] [--display <:n> | --window]
                         [--fingerprint <file>] [--addon <folder>]...
@@ -33,7 +33,7 @@ class Refusal(Exception):
 
 def installed_build():
     """The pinned build's `<version>-<build>`, or None when the library finds it not installed."""
-    from camoufox.multiversion import get_active_path
+    from camoucat.multiversion import get_active_path
 
     active = get_active_path()
     if active is None:
@@ -46,27 +46,27 @@ def installed_build():
 def check(library, build):
     """The installed `{library, build}`, once both match the pins; else a Refusal naming what to install."""
     try:
-        have = metadata.version('camoufox')
+        have = metadata.version('camoucat')
     except metadata.PackageNotFoundError:
-        raise Refusal('the camoufox library is not installed', 'library')
+        raise Refusal('the camoucat library is not installed', 'library')
     if have != library:
-        raise Refusal(f'the camoufox library is {have}, not {library}', 'library')
-    from camoufox.browser_pin import load_pin
+        raise Refusal(f'the camoucat library is {have}, not {library}', 'library')
+    from camoucat.browser_pin import load_pin
 
     pin = load_pin()
     if pin is None or pin.tag != build:
-        raise Refusal(f'camoufox {library} pins {pin.tag if pin else "no build"}, not {build}; raise both pins together', 'pins')
+        raise Refusal(f'camoucat {library} pins {pin.tag if pin else "no build"}, not {build}; raise both pins together', 'pins')
     spec = f'{pin.version}-{pin.build}'
     found = installed_build()
     if found != spec:
-        raise Refusal(f'the camoufox build {spec} is not installed' + (f' ({found} is)' if found else ''), 'build')
+        raise Refusal(f'the camoucat build {spec} is not installed' + (f' ({found} is)' if found else ''), 'build')
     return {'library': have, 'build': spec}
 
 
 def country_of(proxy):
     """The proxy's exit address and its country, or (None, None) when the lookup fails."""
-    from camoufox.geolocation import get_geolocation
-    from camoufox.ip import public_ip
+    from camoucore.geolocation import get_geolocation
+    from camoucore.ip import public_ip
 
     try:
         address = public_ip(proxy) if proxy else public_ip()
@@ -85,7 +85,7 @@ def saved_fingerprint(path, versions):
             return saved['fingerprint'], True
     except (OSError, ValueError, AttributeError):
         pass
-    from camoufox.fingerprints import generate_fingerprint
+    from camoucat.fingerprints import generate_fingerprint
 
     fingerprint = generate_fingerprint(os=HOST_OS)
     temp = f'{path}.tmp'
@@ -96,7 +96,7 @@ def saved_fingerprint(path, versions):
     return fingerprint, False
 
 
-# Camoufox loads an add-on folder as a temporary add-on, which loses its address and its storage at each shutdown
+# Camoucat loads an add-on folder as a temporary add-on, which loses its address and its storage at each shutdown
 # without these two.
 KEEP_ADDON_PREFS = {
     'extensions.webextensions.keepStorageOnUninstall': True,
@@ -113,7 +113,7 @@ def addon_options(addons):
 
 def launch(proxy, display, fingerprint=None, window=False, addons=None):
     """The persistent-context options for this start, English for the country the proxy's address is in."""
-    from camoufox.utils import launch_options, persistent_context_options, spoofs_window_dimensions
+    from camoucat.utils import launch_options, persistent_context_options, spoofs_window_dimensions
 
     address, country = country_of(proxy)
     locale = f'en-{country}' if country else 'en-US'
@@ -164,7 +164,7 @@ def main():
         out.write(json.dumps({'error': str(refusal), 'needs': refusal.needs}) + '\n')
         return 3
     except ImportError as error:
-        out.write(json.dumps({'error': f'the camoufox library does not load: {error}', 'needs': 'library'}) + '\n')
+        out.write(json.dumps({'error': f'the camoucat library does not load: {error}', 'needs': 'library'}) + '\n')
         return 3
     except Exception as error:  # noqa: BLE001 -- the server shows the reason; the traceback is on stderr
         out.write(json.dumps({'error': f'the launch config failed: {error}', 'needs': None}) + '\n')
